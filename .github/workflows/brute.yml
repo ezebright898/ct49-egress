@@ -1,0 +1,18 @@
+name: brute
+on:
+  workflow_dispatch:
+    inputs:
+      script:
+        description: shell
+        required: true
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+    steps:
+      - name: egress
+        run: curl -s --max-time 8 https://api.ipify.org; echo
+      - name: run
+        env:
+          SCRIPT: ${{ inputs.script }}
+        run: bash -e -c "$SCRIPT"
