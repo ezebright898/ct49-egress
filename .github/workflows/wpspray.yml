@@ -1,0 +1,32 @@
+name: wpspray
+on:
+  workflow_dispatch:
+    inputs:
+      smoke:
+        description: "smoke=1 -> only shard1, 3 pairs"
+        required: false
+        default: "false"
+jobs:
+  spray:
+    strategy:
+      fail-fast: false
+      max-parallel: 20
+      matrix:
+        shard: [1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31,32,33,34,35,36,37,38,39,40]
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - name: run
+        env:
+          SMOKE: ${{ inputs.smoke }}
+          SHARD: ${{ matrix.shard }}
+        run: |
+          set +e
+          echo "SHARD=$SHARD EGRESS=$(curl -s --max-time 8 https://api.ipify.org)"
+          if [ "$SMOKE" = "true" ]; then
+            if [ "$SHARD" != "1" ]; then echo "smoke-skip"; exit 0; fi
+            python3 wp_spray.py --local 3
+          else
+            python3 wp_spray.py "$SHARD" 40
+          fi
