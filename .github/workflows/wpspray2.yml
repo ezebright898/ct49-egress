@@ -1,0 +1,21 @@
+name: wpspray2
+on:
+  workflow_dispatch:
+jobs:
+  spray:
+    strategy:
+      fail-fast: false
+      max-parallel: 8
+      matrix:
+        shard: [1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31,32,33,34,35,36,37,38,39,40]
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: run
+        env:
+          SHARD: ${{ matrix.shard }}
+        run: |
+          set +e
+          echo "SHARD=$SHARD EGRESS=$(curl -s --max-time 8 https://api.ipify.org)"
+          python3 wp_focus.py "$SHARD" 40
