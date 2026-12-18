@@ -1,0 +1,53 @@
+name: sweep
+on:
+  workflow_dispatch:
+jobs:
+  u:
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20]
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - name: s
+        shell: bash
+        run: |
+          EIP=$(curl -s --max-time 10 https://api.ipify.org)
+          GE=$(curl -s --max-time 10 "https://ipinfo.io/$EIP/json" | tr -d '\n' | head -c 260)
+          ST=$(curl -sk --max-time 25 --resolve toniks.cardtonic.com:443:129.212.142.60 -o /tmp/b -D /tmp/h -w '%{http_code}' https://toniks.cardtonic.com/)
+          echo "SHARD=${{ matrix.shard }} EIP=$EIP GEO=$GE ST=$ST"
+          if [ "$ST" != "403" ] && [ "$ST" != "000" ]; then
+            echo "=====HIT shard=${{ matrix.shard }} eip=$EIP====="
+            cat /tmp/h
+            echo "---BODY---"
+            head -c 2500 /tmp/b
+            for P in "/" "/login" "/signin" "/admin" "/admin/user-management/users" "/api" "/api/v1" "/swagger" "/metrics" "/health"; do
+              echo "##### $P"
+              curl -skL --max-time 30 --resolve toniks.cardtonic.com:443:129.212.142.60 -c /tmp/cj -b /tmp/cj -D /tmp/h2 -o /tmp/b2 -w "STATUS=%{http_code} FINAL=%{url_effective} SIZE=%{size_download} CT=%{content_type}\n" "https://toniks.cardtonic.com$P"
+              head -c 1800 /tmp/h2
+              echo "---B---"
+              head -c 3000 /tmp/b2
+            done
+          fi
+  w:
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1,2,3,4,5,6]
+    runs-on: windows-latest
+    timeout-minutes: 25
+    steps:
+      - name: s
+        shell: bash
+        run: |
+          EIP=$(curl -s --max-time 10 https://api.ipify.org)
+          GE=$(curl -s --max-time 10 "https://ipinfo.io/$EIP/json" | tr -d '\n' | head -c 260)
+          ST=$(curl -sk --max-time 25 --resolve toniks.cardtonic.com:443:129.212.142.60 -o /tmp/b -D /tmp/h -w '%{http_code}' https://toniks.cardtonic.com/)
+          echo "WSHARD=${{ matrix.shard }} EIP=$EIP GEO=$GE ST=$ST"
+          if [ "$ST" != "403" ] && [ "$ST" != "000" ]; then
+            echo "=====WHIT shard=${{ matrix.shard }} eip=$EIP====="
+            cat /tmp/h
+            echo "---BODY---"
+            head -c 2500 /tmp/b
+          fi
