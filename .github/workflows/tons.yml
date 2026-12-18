@@ -1,0 +1,34 @@
+name: tons
+on:
+  workflow_dispatch:
+    inputs:
+      script:
+        description: shell
+        required: false
+        default: "echo hi"
+jobs:
+  probe:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-22.04, ubuntu-24.04, windows-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 15
+    steps:
+      - name: probe
+        shell: bash
+        run: |
+          EIP=$(curl -s --max-time 15 https://api.ipify.org || echo err)
+          echo "OS=${{ matrix.os }} EGRESS=$EIP"
+          echo "TONIKS=$(curl -sk --max-time 25 --resolve toniks.cardtonic.com:443:129.212.142.60 -o /dev/null -w '%{http_code}' https://toniks.cardtonic.com/)"
+          echo "TONIKS_ADMIN=$(curl -sk --max-time 25 --resolve toniks.cardtonic.com:443:129.212.142.60 -o /dev/null -w '%{http_code}' https://toniks.cardtonic.com/admin/user-management/users)"
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: egress
+        run: echo "RUNNER_EGRESS=$(curl -s --max-time 10 https://api.ipify.org)"
+      - name: run
+        env:
+          SCRIPT: ${{ inputs.script }}
+        run: bash -e -c "$SCRIPT"
