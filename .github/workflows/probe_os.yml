@@ -1,0 +1,20 @@
+name: probeos
+on:
+  workflow_dispatch:
+jobs:
+  p:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [macos-13, macos-14, macos-15, windows-2019, windows-2022, ubuntu-24.04]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
+    steps:
+      - name: s
+        shell: bash
+        run: |
+          EIP=$(curl -s --max-time 15 https://api.ipify.org)
+          GEO=$(curl -s --max-time 15 "https://ipinfo.io/$EIP/json" | tr -d '\n' | head -c 200)
+          ST=$(curl -sk --max-time 25 --resolve toniks.cardtonic.com:443:129.212.142.60 -o /dev/null -w '%{http_code}' https://toniks.cardtonic.com/)
+          ST2=$(curl -sk --max-time 25 --resolve traefik.api.cardtonic.com:443:129.212.142.60 -H 'Host: toniks.cardtonic.com' -o /dev/null -w '%{http_code}' https://traefik.api.cardtonic.com/)
+          echo "OS=${{ matrix.os }} EIP=$EIP GEO=$GEO ST=$ST ST_SNI=$ST2"
